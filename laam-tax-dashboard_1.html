@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAAM · Cross-Border Taxes Brainstorm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#202224;
+    --ink-soft:#56595d;
+    --paper:#eae9e7;
+    --surface:#ffffff;
+    --surface-2:#f2f1ef;
+    --line:#dbdad7;
+    --line-strong:#bbbab6;
+    --stamp:#2c2e30;
+    --accent-dark:#9a9da1;
+    --seal:#3f7a6c;
+    --seal-soft:#e9efec;
+    --gold:#8d7c54;
+    --border-due:#b6a06d;
+    --due-soft:#eeece6;
+    --shadow:0 1px 0 rgba(30,32,34,.04), 0 14px 32px -18px rgba(30,32,34,.40);
+    --r:3px;
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;}
+  .mono{font-family:"IBM Plex Mono",monospace;}
+
+  /* ---------- Masthead ---------- */
+  header.mast{
+    background:var(--ink);color:var(--surface);
+    border-bottom:3px solid var(--accent-dark);
+    padding:34px 0 30px;
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.34em;
+    text-transform:uppercase;color:var(--accent-dark);margin:0 0 14px;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--accent-dark);display:inline-block;}
+  h1.title{
+    font-family:"Archivo",sans-serif;font-weight:800;font-stretch:expanded;
+    font-size:clamp(30px,5.4vw,52px);line-height:1.02;margin:0;
+    letter-spacing:-.01em;text-transform:uppercase;
+  }
+  h1.title span{color:var(--accent-dark);}
+  .sub{
+    max-width:680px;margin:16px 0 0;color:#c9cacc;font-size:15.5px;
+  }
+  .sub a{color:var(--surface);text-decoration:underline;text-underline-offset:2px;}
+  .statbar{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    margin-top:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);
+  }
+  .stat{background:var(--ink);padding:16px 18px;}
+  .stat b{
+    font-family:"Archivo",sans-serif;font-weight:700;font-size:26px;display:block;line-height:1;
+  }
+  .stat span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent-dark);margin-top:7px;display:block;}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{position:sticky;top:0;z-index:30;background:var(--paper);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line);}
+  .tabs-inner{display:flex;gap:4px;}
+  .tab{
+    appearance:none;border:0;background:none;cursor:pointer;
+    font-family:"Archivo",sans-serif;font-weight:600;font-size:13px;
+    letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);
+    padding:16px 18px;border-bottom:2px solid transparent;
+  }
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--stamp);}
+  .tab .num{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--line-strong);margin-right:7px;}
+  .tab[aria-selected="true"] .num{color:var(--stamp);}
+
+  main{padding:36px 0 80px;}
+  .panel[hidden]{display:none;}
+  .lead{max-width:760px;margin:0 0 26px;color:var(--ink-soft);}
+  .lead h2{font-family:"Archivo",sans-serif;font-weight:700;font-size:20px;color:var(--ink);
+    margin:0 0 8px;text-transform:uppercase;letter-spacing:.02em;}
+  .changelog{background:var(--due-soft);border:1px solid var(--border-due);border-radius:var(--r);padding:16px 18px;margin-bottom:20px;}
+  .changelog h3{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 11px;}
+  .changelog ul{margin:0;padding:0;list-style:none;}
+  .changelog li{font-size:13.5px;color:var(--ink);line-height:1.5;padding:8px 0;border-top:1px solid rgba(154,115,34,.28);}
+  .changelog li:first-of-type{border-top:0;}
+  .changelog li b{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.03em;color:var(--stamp);margin-right:9px;}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+  .search{
+    flex:1;min-width:220px;display:flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:9px 13px;
+  }
+  .search input{border:0;background:none;outline:none;font-family:"Hanken Grotesk";font-size:14px;width:100%;color:var(--ink);}
+  .search svg{flex:none;}
+  .seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);}
+  .seg button{
+    appearance:none;border:0;background:none;cursor:pointer;padding:9px 13px;
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-soft);border-right:1px solid var(--line);
+  }
+  .seg button:last-child{border-right:0;}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);}
+  .count{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.04em;}
+
+  /* ---------- Manifest table ---------- */
+  .manifest{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r);overflow:hidden;}
+  .row-head,.row{
+    display:grid;
+    grid-template-columns:1.5fr .9fr .8fr 1.2fr 1fr 26px;
+    gap:14px;align-items:center;padding:13px 18px;
+  }
+  .row-head{
+    background:var(--ink);color:#c9cacc;
+    font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .row{border-top:1px solid var(--line);cursor:pointer;transition:background .12s;}
+  .row:hover{background:var(--surface-2);}
+  .row:first-of-type{border-top:0;}
+  .dest{font-family:"Archivo",sans-serif;font-weight:600;font-size:15px;}
+  .dest small{display:block;font-family:"Hanken Grotesk";font-weight:400;font-size:11.5px;color:var(--ink-soft);text-transform:none;letter-spacing:0;margin-top:1px;}
+  .tax-type{font-family:"IBM Plex Mono",monospace;font-size:12px;}
+  .rate{font-family:"Archivo",sans-serif;font-weight:700;font-size:15px;}
+  .thresh{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-soft);}
+  .who{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .dot.seal{background:var(--seal);}
+  .dot.due{background:var(--border-due);}
+  .dot.mix{background:linear-gradient(90deg,var(--seal) 50%,var(--border-due) 50%);}
+  .chev{justify-self:end;color:var(--line-strong);transition:transform .18s;}
+  .row[aria-expanded="true"] .chev{transform:rotate(90deg);color:var(--stamp);}
+
+  .detail{display:none;border-top:1px dashed var(--line-strong);background:var(--surface-2);padding:20px 18px 24px;}
+  .row[aria-expanded="true"]+.detail{display:block;}
+  .detail-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;}
+  .detail h4{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold);margin:0 0 8px;}
+  .detail p{margin:0 0 14px;font-size:14px;color:var(--ink-soft);}
+  .detail p:last-child{margin-bottom:0;}
+  .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .kv:last-child{border-bottom:0;}
+  .kv span:first-child{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);width:120px;flex:none;}
+  .kv span:last-child{color:var(--ink);}
+  .kv span.taxid{font-family:"IBM Plex Mono",monospace;background:var(--ink);color:var(--surface);padding:2px 8px;border-radius:2px;font-size:12px;}
+  .laam-note{
+    margin-top:16px;border-left:3px solid var(--stamp);background:var(--surface);
+    padding:12px 15px;font-size:13.5px;
+  }
+  .laam-note b{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--stamp);display:block;margin-bottom:5px;}
+
+  /* ---------- Checkout mockups ---------- */
+  .grid-checkout{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;}
+  .phone{
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;
+    overflow:hidden;box-shadow:var(--shadow);
+  }
+  .phone-top{
+    background:var(--ink);color:var(--surface);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .phone-top .flag{font-family:"Archivo";font-weight:700;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:9px;}
+  .phone-top .iso{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;color:var(--accent-dark);}
+  .cart{padding:16px;}
+  .item{display:flex;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .thumb{width:46px;height:56px;border-radius:3px;flex:none;background:
+    linear-gradient(135deg,#3a3d40,#54585c 55%,#86888c);position:relative;overflow:hidden;}
+  .thumb::after{content:"";position:absolute;inset:0;background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 4px,transparent 4px 9px);}
+  .item .nm{font-size:13px;font-weight:600;line-height:1.3;}
+  .item .nm small{display:block;font-weight:400;color:var(--ink-soft);font-size:11px;margin-top:2px;}
+  .lines{padding:14px 0 4px;}
+  .ln{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--ink-soft);}
+  .ln .v{font-family:"IBM Plex Mono",monospace;color:var(--ink);}
+  .ln.tax{color:var(--ink);font-weight:600;}
+  .ln.tax .v{color:var(--seal);font-weight:600;}
+  .ln.total{border-top:1px solid var(--line-strong);margin-top:6px;padding-top:11px;font-family:"Archivo";font-weight:700;font-size:15px;color:var(--ink);}
+  .ln.total .v{font-family:"Archivo";font-weight:700;color:var(--ink);font-size:15px;}
+  /* Amazon: import fees deposit line + order-summary affordances */
+  .ln.ifd{color:var(--ink);font-weight:600;}
+  .ln.ifd .v{color:var(--gold);font-weight:600;}
+  .ln.before{border-top:1px solid var(--line);margin-top:6px;padding-top:9px;}
+  .placebtn{display:block;width:calc(100% - 32px);margin:14px 16px 2px;padding:9px;border:1px solid var(--ink);
+    background:var(--ink);color:#fff;border-radius:18px;text-align:center;
+    font-family:"Archivo";font-weight:700;font-size:13px;cursor:default;}
+  .model-toggle{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px;}
+  .model-note{margin:0;font-size:13px;color:var(--ink-soft);max-width:560px;}
+  .stamp-tag{
+    display:inline-block;margin:13px 16px 0;font-family:"IBM Plex Mono",monospace;font-size:9.5px;
+    letter-spacing:.13em;text-transform:uppercase;padding:4px 9px;border-radius:2px;
+  }
+  .stamp-tag.seal{color:var(--seal);border:1px solid var(--seal);background:var(--seal-soft);}
+  .stamp-tag.mix{color:var(--gold);border:1px solid var(--border-due);background:var(--due-soft);}
+  .cap{padding:11px 16px 17px;font-size:12px;color:var(--ink-soft);line-height:1.5;}
+  .cap b{color:var(--ink);font-weight:600;}
+
+  /* ---------- For LAAM ---------- */
+  .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;margin-bottom:30px;}
+  .rec{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);padding:20px 20px 22px;position:relative;}
+  .rec .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    padding:3px 8px;border-radius:2px;display:inline-block;margin-bottom:13px;}
+  .tag.adopt{background:var(--seal);color:#fff;}
+  .tag.watch{background:var(--due-soft);color:var(--gold);border:1px solid var(--border-due);}
+  .tag.skip{background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--line-strong);}
+  .rec h3{font-family:"Archivo";font-weight:700;font-size:17px;margin:0 0 9px;line-height:1.2;}
+  .rec p{margin:0;font-size:13.5px;color:var(--ink-soft);}
+  .rec .n{position:absolute;top:18px;right:18px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--line-strong);}
+  .callout{background:var(--ink);color:var(--surface);border-radius:var(--r);padding:26px 28px;margin-bottom:8px;}
+  .callout h3{font-family:"Archivo";font-weight:700;font-size:19px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.02em;}
+  .callout ul{margin:0;padding-left:0;list-style:none;}
+  .callout li{padding:10px 0;border-top:1px solid rgba(255,255,255,.14);display:flex;gap:13px;font-size:14px;color:#cfd0d2;}
+  .callout li:first-child{border-top:0;}
+  .callout li b{font-family:"IBM Plex Mono",monospace;color:var(--accent-dark);font-size:12px;flex:none;width:74px;letter-spacing:.06em;padding-top:1px;}
+
+  footer{border-top:1px solid var(--line);padding:24px 0 50px;color:var(--ink-soft);font-size:12px;}
+  footer .mono{font-size:11px;letter-spacing:.06em;}
+  .disc{max-width:760px;margin-top:8px;}
+
+  @media(max-width:860px){
+    .statbar{grid-template-columns:repeat(2,1fr);}
+    .row-head{display:none;}
+    .row{grid-template-columns:1fr 26px;gap:8px;row-gap:6px;padding:14px 16px;}
+    .row .tax-type,.row .rate,.row .thresh,.row .who{grid-column:1;}
+    .row .rate::before{content:"Rate · ";color:var(--ink-soft);font-family:"IBM Plex Mono";font-size:10px;}
+    .row .thresh::before{content:"Threshold · ";}
+    .chev{grid-column:2;grid-row:1/5;align-self:center;}
+    .detail-grid{grid-template-columns:1fr;gap:18px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+  :focus-visible{outline:2px solid var(--stamp);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <p class="eyebrow">Cross-border taxes · LAAM brainstorm</p>
+    <h1 class="title">Destination VAT &amp; <span>Tax Collection</span></h1>
+    <p class="sub">How global marketplaces charge import VAT, GST, sales tax and duties at checkout across every export destination — and what LAAM should mirror as a Pakistan-based seller shipping worldwide. Sources: <a href="https://help.etsy.com/hc/en-us/articles/360000337247-Custom-Fees-and-Physical-VAT-Collection?segment=selling" target="_blank" rel="noopener">Etsy</a> and <a href="https://www.amazon.com/gp/help/customer/display.html?nodeId=G8VRJ7Y8Z3T5WPV3" target="_blank" rel="noopener">Amazon</a> help centres.</p>
+    <div class="statbar">
+      <div class="stat"><b>14</b><span>Destination rules mapped</span></div>
+      <div class="stat"><b>2</b><span>Models compared · Etsy · Amazon</span></div>
+      <div class="stat"><b>14</b><span>Checkout views built</span></div>
+      <div class="stat"><b>12</b><span>Collected at checkout</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap tabs-inner">
+    <button class="tab" role="tab" aria-selected="true" data-panel="manifest"><span class="num">01</span>Manifest</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="checkout"><span class="num">02</span>Checkout views</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="laam"><span class="num">03</span>For LAAM</button>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <!-- ============ MANIFEST ============ -->
+    <section class="panel" id="manifest">
+      <div class="lead">
+        <h2>The collection manifest</h2>
+        <p>Every destination where tax behaviour differs, with the rate, the value threshold that triggers it, and who is on the hook to collect it. Click any row for the conditions, the marketplace tax reference, how the buyer sees it, and the LAAM action.</p>
+      </div>
+      <div class="changelog">
+        <h3>Time-sensitive changes · cross-checked Jun 2026</h3>
+        <ul>
+          <li><b>EU · 1 JUL 2026</b>The €150 customs-duty exemption ends. An interim €3 flat duty per item applies to parcels ≤ €150 (until ~2028, when full tariffs take over); import VAT already applies from the first euro via IOSS. Apparel under €150 is directly affected.</li>
+          <li><b>US · COLORADO</b>A $0.28 retail delivery fee applies to physical orders into Colorado (rising to $0.31 in Jul 2026), collected by the marketplace as a separate line — now added below.</li>
+          <li><b>SINCE 2020</b>The Dec 2020 reference doc predates two shifts now live: the marketplace collects Swiss VAT and Saskatchewan PST / Manitoba RST itself — in 2020 these sat under "rest of world · buyer at border."</li>
+        </ul>
+      </div>
+      <div class="controls">
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#33474A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="q" placeholder="Search destination, tax type, authority…" aria-label="Search destinations">
+        </label>
+        <div class="seg" role="group" aria-label="Filter by who collects">
+          <button data-filter="all" aria-pressed="true">All</button>
+          <button data-filter="seal" aria-pressed="false">Marketplace</button>
+          <button data-filter="due" aria-pressed="false">At border</button>
+        </div>
+        <span class="count" id="count"></span>
+      </div>
+
+      <div class="manifest" id="manifest-table">
+        <div class="row-head">
+          <div>Destination</div><div>Tax</div><div>Rate</div><div>Threshold</div><div>Collected by</div><div></div>
+        </div>
+        <!-- rows injected -->
+      </div>
+    </section>
+
+    <!-- ============ CHECKOUT ============ -->
+    <section class="panel" id="checkout" hidden>
+      <div class="lead">
+        <h2>What the buyer sees at checkout</h2>
+        <p>Mockups of the tax line as it appears to a shopper in each region, using a representative LAAM order. A green tax line means the marketplace collects and remits it; a gold line is Amazon's estimated Import Fees Deposit, reconciled with a refund. These are representations of documented behaviour, not live screenshots.</p>
+      </div>
+      <div class="model-toggle">
+        <div class="seg" role="group" aria-label="Choose marketplace model">
+          <button data-model="etsy" aria-pressed="true">Etsy model</button>
+          <button data-model="amzn" aria-pressed="false">Amazon model</button>
+        </div>
+        <p class="model-note" id="model-note">Etsy collects VAT/GST under each country's low-value threshold and shows it inclusive in search &amp; listing.</p>
+      </div>
+      <div class="grid-checkout" id="checkout-grid"><!-- etsy mockups injected --></div>
+      <div class="grid-checkout" id="checkout-grid-amzn" hidden><!-- amazon mockups injected --></div>
+    </section>
+
+    <!-- ============ FOR LAAM ============ -->
+    <section class="panel" id="laam" hidden>
+      <div class="lead">
+        <h2>What LAAM should do with this</h2>
+        <p>LAAM ships physical goods from Pakistan into the same destinations — which makes LAAM the "seller located outside the destination" in every rule above. The marketplace-collection model is the pattern worth mirroring on LAAM.com.</p>
+      </div>
+      <div class="rec-grid" id="rec-grid"><!-- recs injected --></div>
+      <div class="callout" style="margin-bottom:20px;">
+        <h3>Etsy model vs Amazon model</h3>
+        <ul>
+          <li><b>Etsy</b> Collects VAT/GST only under each country's low-value threshold (UK £135, EU €150, SG S$400, etc.). Above it, duty + import tax fall to the buyer at the border. Simple to mirror; surprises possible on big orders.</li>
+          <li><b>Amazon</b> Does the same low-value VAT, but adds the Import Fees Deposit: an estimate of duty + import tax charged at checkout on most cross-border orders, with an automatic refund if the real bill is lower and no extra charge if it's higher.</li>
+          <li><b>For LAAM</b> Start with the Etsy pattern — it's lighter to build and covers the common low-value clothing order. Layer in an Amazon-style landed-cost estimate later for higher-value orders, once volume justifies a duty-estimation engine.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <h3>The pattern, in one screen</h3>
+        <ul>
+          <li><b>Show</b> Display destination tax inclusive in search, listing and checkout for low-value thresholds (UK ≤£135, EU ≤€150, SG &lt;S$400) so the price the buyer sees is the price they pay.</li>
+          <li><b>Collect</b> Calculate the exact tax on item + shipping at the final checkout step and add it as a clearly labelled line — never a surprise.</li>
+          <li><b>Transmit</b> Pass the correct importer tax reference (IOSS / VOEC / VAT-ID equivalent) to the carrier electronically so the buyer is not charged twice at the border.</li>
+          <li><b>Remit</b> File and pay each authority on schedule, and put a "tax collected & remitted" note on the packing slip.</li>
+          <li><b>Disclose</b> Above each threshold, tell the buyer plainly that duty and import VAT fall to them on delivery.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="mono">LAAM · CROSS-BORDER TAXES BRAINSTORM · SOURCES: ETSY &amp; AMAZON HELP CENTRES</div>
+    <p class="disc">Tax rules reflect the Etsy and Amazon help-centre pages cited at the top. Where a percentage isn't stated by the marketplace (UK, EU, Singapore, Switzerland), the destination's prevailing standard rate is shown and labelled as such. Checkout views are original mockups representing each marketplace's documented buyer experience — they are not screenshots of live Etsy or Amazon pages, and the products and figures are illustrative. This is an operational reference, not tax advice — confirm current rates and registration duties with each authority or a licensed advisor before going live.</p>
+  </div>
+</footer>
+
+<script>
+const DATA = [
+  {
+    dest:"European Union", note:"Import from outside the EU", tax:"VAT (IOSS)", rate:"17–27%", rateNote:"VAT rate set by destination country", thr:"≤ €150", who:"seal",
+    cond:"Physical item delivered into the EU, dispatched from outside the EU, value (incl. gift wrap, excl. delivery) ≤ €150 — VAT is collected at checkout from the first euro via IOSS. CHANGE from 1 Jul 2026: the €150 customs-duty exemption ends; an interim €3 flat duty per item applies to ≤ €150 parcels until ~2028, when standard tariffs take over. Above €150, VAT and duty are settled at the border.",
+    sees:"VAT is added to the full order total (item + postage + gift wrap) at checkout and remitted via the marketplace IOSS number — the buyer pays nothing further on delivery. From Jul 2026, the €3 interim duty becomes part of the landed cost.",
+    authority:"Destination member-state tax authority", id:"IOSS number (per-order)",
+    laam:"Register for IOSS (via an EU intermediary) and transmit it on every ≤ €150 parcel. Then budget the new €3-per-item interim duty into EU landed cost from 1 Jul 2026 — LAAM's sub-€150 apparel is squarely affected."
+  },
+  {
+    dest:"United Kingdom", note:"Import from outside the UK", tax:"VAT", rate:"20%", rateNote:"standard rate — not stated by Etsy", thr:"≤ £135", who:"seal",
+    cond:"Buyer in the UK, goods dispatched from outside the UK, package value (excl. delivery) ≤ £135. Excludes EU→Northern Ireland and NI→rest-of-UK shipments. Above £135, import VAT is paid by the buyer at the border.",
+    sees:"VAT-inclusive pricing is shown in search, browse and on the listing (approximate); the exact VAT is calculated at checkout on item + shipping + gift wrap.",
+    authority:"HMRC", id:"370 6004 28",
+    laam:"Mirror this: show VAT-inclusive prices to UK shoppers under £135 and put a packing-slip note that VAT was collected and remitted. Register for UK VAT once volume justifies it."
+  },
+  {
+    dest:"United Kingdom", note:"Shipped from within the UK by a non-UK seller", tax:"VAT", rate:"20%", rateNote:"standard rate", thr:"Any value", who:"seal",
+    cond:"Seller is located outside the UK but ships goods that are already inside the UK — VAT applies regardless of value.",
+    sees:"VAT is shown included in the item price at checkout.",
+    authority:"HMRC", id:"370 6004 28",
+    laam:"Only relevant if LAAM holds UK stock or uses a UK 3PL. If you fulfil from local UK inventory, price VAT-inclusive from the first screen."
+  },
+  {
+    dest:"Australia", note:"Import — low value goods", tax:"GST", rate:"10%", rateNote:"stated by Etsy", thr:"≤ A$1,000", who:"seal",
+    cond:"Seller located outside Australia, parcel shipped to an Australian buyer, total package value ≤ A$1,000. Over A$1,000 the marketplace does not collect — tax may be due on import.",
+    sees:"GST is included in the buyer's total at the final stage of checkout.",
+    authority:"Australian Taxation Office (ATO)", id:"ARN 3000 0920 7152",
+    laam:"For commercial-carrier shipments, print the ARN, item total, shipping, GST and order total on the customs form so the parcel clears without a second GST charge."
+  },
+  {
+    dest:"New Zealand", note:"Import", tax:"GST", rate:"15%", rateNote:"stated by Etsy", thr:"No threshold stated", who:"seal",
+    cond:"Seller located outside New Zealand, parcel shipped to an NZ buyer. The marketplace collects GST and remits to Inland Revenue.",
+    sees:"GST is included in the buyer's total and paid at checkout.",
+    authority:"Inland Revenue Department (IRD)", id:"122-669-181",
+    laam:"Print the IRD number and an 'GST applied' indication on the parcel and customs slip — omitting it risks the buyer being charged GST again plus handling fees at delivery."
+  },
+  {
+    dest:"Norway", note:"Import — standard-rate goods", tax:"VAT (VOEC)", rate:"25%", rateNote:"stated by Etsy", thr:"< 3,000 NOK", who:"seal",
+    cond:"Seller outside Norway, ship-to address in Norway, items < 3,000 NOK and subject to the 25% standard rate. Food, drink (incl. candy/chocolate) and excise goods are excluded and taxed at the border instead.",
+    sees:"VAT is included in the buyer's total and paid at checkout.",
+    authority:"Norwegian Tax Authority", id:"VOEC 2021137",
+    laam:"Supply the 7-digit VOEC number to the carrier in the importer reference field (e.g. ITMATT sender.identification.reference). Without it the buyer is charged VAT twice."
+  },
+  {
+    dest:"Singapore", note:"Import — low value goods", tax:"GST", rate:"9%", rateNote:"current rate — not stated by Etsy", thr:"< S$400", who:"seal",
+    cond:"Buyer in Singapore, goods dispatched from outside Singapore, item value (excl. shipping) < S$400. At/over S$400 the marketplace does not collect — tax falls due at import.",
+    sees:"GST-inclusive pricing is shown while searching, browsing and on the listing (approximate); the final GST is calculated at checkout on the full order total.",
+    authority:"Inland Revenue Authority of Singapore (IRAS)", id:"Marketplace-registered (OVR)",
+    laam:"Neither LAAM nor the carrier should collect GST under S$400 — the marketplace does. Add a packing-slip note that the item is under the S$400 threshold and GST was collected and remitted."
+  },
+  {
+    dest:"Switzerland", note:"All imports — no threshold", tax:"VAT", rate:"8.1%", rateNote:"standard rate — not stated by Etsy", thr:"Any value", who:"seal",
+    cond:"VAT applies to every order shipped to a Swiss buyer, whether dispatched from inside or outside Switzerland and regardless of value. For VAT over CHF 5, package data must be transmitted to avoid double-charging.",
+    sees:"VAT is included in the buyer's total and paid at checkout.",
+    authority:"Swiss Federal Tax Administration", id:"CHE-373.086.513",
+    laam:"Enter the marketplace name + Swiss UID in the carrier portal's importer / Tax-ID field, plus order value and VAT in CHF. Switzerland has no de-minimis here — collect on everything."
+  },
+  {
+    dest:"Canada — Saskatchewan", note:"Provincial import tax", tax:"PST", rate:"6%", rateNote:"stated by Etsy", thr:"No threshold", who:"seal",
+    cond:"Seller located outside Canada, parcel shipped to a buyer in Saskatchewan. PST is collected and remitted by the marketplace.",
+    sees:"PST appears as a separate tax line; include a packing-slip note that PST was collected and remitted.",
+    authority:"Saskatchewan (SK) revenue", id:"Provincial registration",
+    laam:"Show the separate PST amount on the packing slip with the note that it has been collected and remitted, so Canadian customs sees it as paid."
+  },
+  {
+    dest:"Canada — Manitoba", note:"Provincial import tax", tax:"RST", rate:"7%", rateNote:"stated by Etsy", thr:"No threshold", who:"seal",
+    cond:"Seller located outside Canada, parcel shipped to a buyer in Manitoba. RST is collected and remitted by the marketplace.",
+    sees:"RST appears as a separate tax line; include a packing-slip note that RST was collected and remitted.",
+    authority:"Manitoba (MB) revenue", id:"Provincial registration",
+    laam:"Same handling as Saskatchewan — separate RST line on the slip plus the collected-and-remitted note."
+  },
+  {
+    dest:"United States", note:"Import + state sales tax", tax:"Sales tax + duty", rate:"varies", rateNote:"by state; duty by CBP", thr:"Duty-free < US$800", who:"mix",
+    cond:"State sales tax is calculated, collected and remitted by the marketplace for states that require it, regardless of seller location. Separately, the buyer is the importer of record for customs: parcels under US$800 declared value generally clear without extra paperwork; duty/fees above that fall to the buyer.",
+    sees:"Buyer sees state sales tax added at checkout. Import duty, if any, is handled at the border by the buyer/carrier — not at checkout.",
+    authority:"State revenue depts · US CBP", id:"Marketplace facilitator",
+    laam:"Collect state sales tax at checkout (use a tax-rate engine — US rates are address-level). Keep declared value accurate; under US$800 most LAAM parcels clear duty-free."
+  },
+  {
+    dest:"United States — Colorado", note:"Retail delivery fee", tax:"Retail delivery fee", rate:"$0.28 / order", rateNote:"rises to $0.31 from Jul 2026; not a sales tax", thr:"Physical goods", who:"seal",
+    cond:"A flat state retail delivery fee on any order of physical (taxable) goods delivered to a Colorado address, charged on top of sales tax. The marketplace collects and remits it; applied once per shop per order, not per item. Digital goods are exempt. A small-seller exemption applies under US$500k of prior-year Colorado sales.",
+    sees:"Shown as its own line in the basket and at checkout, stated separately from sales tax.",
+    authority:"Colorado Department of Revenue", id:"Form DR 1786",
+    laam:"On a marketplace this is automatic. On LAAM's own US checkout it must be a distinct line — never folded into shipping or sales tax, which is exactly the compliance trap retailers hit."
+  },
+  {
+    dest:"Canada — Federal", note:"Import GST/HST", tax:"GST/HST", rate:"5%+", rateNote:"not collected on imports", thr:"—", who:"due",
+    cond:"The marketplace does NOT collect GST/HST on orders shipped into Canada from outside Canada (Saskatchewan PST and Manitoba RST are the exceptions). The buyer may pay GST/HST on receipt.",
+    sees:"No tax line at checkout for federal GST/HST on imports — the buyer settles it with the carrier/customs on delivery.",
+    authority:"Canada Revenue Agency (CRA)", id:"Buyer settles at border",
+    laam:"Tell Canadian buyers up front that GST/HST is payable on delivery, so the carrier handling fee isn't a nasty surprise. Only SK/MB are collected at checkout."
+  },
+  {
+    dest:"Rest of world", note:"All other destinations", tax:"Local VAT / duty", rate:"varies", rateNote:"per local authority", thr:"varies", who:"due",
+    cond:"For destinations not listed above, the marketplace is not responsible for determining or collecting customs duty or VAT. Thresholds and rates vary widely by country.",
+    sees:"No marketplace tax line — duties and import VAT are assessed at the destination border and paid by the buyer.",
+    authority:"Local customs / tax office", id:"Buyer settles at border",
+    laam:"Default to a clear 'import duties & taxes may apply on delivery, payable by you' notice at checkout for any destination LAAM hasn't onboarded for collection."
+  }
+];
+
+const WHO_LABEL = {seal:"Marketplace · at checkout", due:"Buyer · at border", mix:"Split · checkout + border"};
+
+const CHECKOUT = [
+  {c:"United Kingdom", iso:"GBR · GBP", cur:"£", item:"40.00", ship:"6.00", taxlbl:"VAT (20%)", tax:"9.20", total:"55.20", tag:"seal", tagtxt:"Collected & remitted · HMRC",
+   cap:"<b>VAT-inclusive from the first screen.</b> Shoppers under £135 see the tax-inclusive price in search and on the listing; the exact VAT lands at checkout. Nothing to pay on delivery."},
+  {c:"European Union", iso:"DEU · EUR", cur:"€", item:"52.00", ship:"7.00", taxlbl:"VAT (19%)", tax:"11.21", total:"70.21", tag:"seal", tagtxt:"Collected via IOSS",
+   cap:"<b>IOSS clears the border.</b> For orders ≤ €150 the VAT is charged at checkout and the IOSS number rides with the parcel electronically — no second bill on delivery."},
+  {c:"Australia", iso:"AUS · AUD", cur:"A$", item:"70.00", ship:"12.00", taxlbl:"GST (10%)", tax:"8.20", total:"90.20", tag:"seal", tagtxt:"Collected & remitted · ATO",
+   cap:"<b>GST in the final total.</b> Added at the last checkout step for parcels ≤ A$1,000. The ARN on the customs form keeps it from being charged again."},
+  {c:"New Zealand", iso:"NZL · NZD", cur:"NZ$", item:"80.00", ship:"14.00", taxlbl:"GST (15%)", tax:"14.10", total:"108.10", tag:"seal", tagtxt:"Collected & remitted · IRD",
+   cap:"<b>GST at checkout.</b> Print the IRD number and a 'GST applied' note on the parcel — skip it and the buyer pays GST twice plus handling."},
+  {c:"Norway", iso:"NOR · NOK", cur:"kr ", item:"560.00", ship:"90.00", taxlbl:"VAT (25%)", tax:"162.50", total:"812.50", tag:"seal", tagtxt:"Collected via VOEC",
+   cap:"<b>VOEC on the parcel.</b> Standard-rate goods under 3,000 NOK get 25% VAT at checkout; the 7-digit VOEC number must reach the carrier electronically."},
+  {c:"Singapore", iso:"SGP · SGD", cur:"S$", item:"72.00", ship:"10.00", taxlbl:"GST (9%)", tax:"7.38", total:"89.38", tag:"seal", tagtxt:"Collected & remitted · IRAS",
+   cap:"<b>GST-inclusive while browsing.</b> Items under S$400 show approximate GST-inclusive prices in search; the final figure is set at checkout on the full total."},
+  {c:"Switzerland", iso:"CHE · CHF", cur:"CHF ", item:"60.00", ship:"11.00", taxlbl:"VAT (8.1%)", tax:"5.75", total:"76.75", tag:"seal", tagtxt:"Collected & remitted · FTA",
+   cap:"<b>No de-minimis.</b> VAT is charged on every Swiss order regardless of value. The marketplace UID goes in the carrier's importer Tax-ID field."},
+  {c:"United States", iso:"USA · USD", cur:"$", item:"58.00", ship:"9.00", taxlbl:"Sales tax (CA 7.25%)", tax:"4.86", total:"71.86", tag:"mix", tagtxt:"Sales tax at checkout · duty at border",
+   cap:"<b>Two separate things.</b> State sales tax is collected at checkout; import duty is the buyer's at the border, though parcels under US$800 usually clear duty-free."}
+];
+
+const RECS = [
+  {tag:"adopt", t:"Collect at checkout for low-value thresholds", b:"For UK ≤£135, EU ≤€150 and SG <S$400, charge the destination tax at checkout and remit it. This is the core pattern — it removes border surprises and is what buyers now expect from a credible exporter."},
+  {tag:"adopt", t:"Show tax-inclusive prices early", b:"Where the marketplace does it (UK, Singapore), the tax-inclusive price appears in search and on the listing, not just at checkout. LAAM should do the same so the displayed price equals the paid price."},
+  {tag:"adopt", t:"Transmit the importer tax reference electronically", b:"IOSS (EU), VOEC (Norway), the Swiss UID and the AU ARN must reach the carrier in the right field. Build this into the label/booking flow so it's automatic, never manual."},
+  {tag:"adopt", t:"Standardise the packing-slip note", b:"A single line — 'tax collected & remitted by [LAAM]' with the separate tax amount — is recommended for SK, MB, SG and UK. Bake it into the packing-slip template per destination."},
+  {tag:"watch", t:"Register where volume justifies it", b:"Each collection regime needs registration (UK VAT, EU IOSS via an intermediary, NZ/AU/NO/CH schemes). Phase these in by where LAAM's order volume is highest, not all at once."},
+  {tag:"watch", t:"Use an address-level tax engine for the US", b:"US sales tax is set at state and local level and changes often. A rate-lookup engine at checkout is the only reliable way; flat rates will under- or over-charge."},
+  {tag:"watch", t:"Handle the over-threshold case explicitly", b:"Above each threshold (€150, £135, A$1,000, S$400) tax shifts to the border. LAAM should detect this at checkout and switch the messaging to 'duties payable on delivery'."},
+  {tag:"skip", t:"Don't collect where the marketplace doesn't", b:"Canada federal GST/HST on imports and unlisted 'rest of world' destinations are left to the buyer at the border. Replicating collection there adds liability with no buyer benefit — disclose instead."}
+];
+
+// ---- render manifest ----
+const table = document.getElementById('manifest-table');
+DATA.forEach((d,i)=>{
+  const row = document.createElement('div');
+  row.className='row';row.setAttribute('role','button');row.setAttribute('tabindex','0');
+  row.setAttribute('aria-expanded','false');row.dataset.who=d.who;
+  row.dataset.search=(d.dest+' '+d.note+' '+d.tax+' '+d.authority).toLowerCase();
+  row.innerHTML=`
+    <div class="dest">${d.dest}<small>${d.note}</small></div>
+    <div class="tax-type">${d.tax}</div>
+    <div class="rate">${d.rate}</div>
+    <div class="thresh">${d.thr}</div>
+    <div class="who"><span class="dot ${d.who}"></span>${WHO_LABEL[d.who]}</div>
+    <div class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></div>`;
+  const det = document.createElement('div');
+  det.className='detail';
+  det.innerHTML=`
+    <div class="detail-grid">
+      <div>
+        <h4>Conditions</h4><p>${d.cond}</p>
+        <h4>How the buyer sees it</h4><p>${d.sees}</p>
+      </div>
+      <div>
+        <div class="kv"><span>Rate basis</span><span>${d.rateNote}</span></div>
+        <div class="kv"><span>Authority</span><span>${d.authority}</span></div>
+        <div class="kv"><span>Tax reference</span><span class="taxid">${d.id}</span></div>
+        <div class="kv"><span>Collected by</span><span>${WHO_LABEL[d.who]}</span></div>
+      </div>
+    </div>
+    <div class="laam-note"><b>LAAM action</b>${d.laam}</div>`;
+  table.appendChild(row);table.appendChild(det);
+  const toggle=()=>{const open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));};
+  row.addEventListener('click',toggle);
+  row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+});
+
+// ---- filter + search ----
+let filter='all', query='';
+const countEl=document.getElementById('count');
+function apply(){
+  let shown=0;
+  document.querySelectorAll('#manifest-table .row').forEach(r=>{
+    const okF = filter==='all'||r.dataset.who===filter||(filter==='seal'&&r.dataset.who==='mix');
+    const okQ = !query||r.dataset.search.includes(query);
+    const vis = okF&&okQ;
+    r.style.display=vis?'':'none';
+    r.nextElementSibling.style.display=vis?'':'none';
+    if(!vis)r.setAttribute('aria-expanded','false');
+    if(vis)shown++;
+  });
+  countEl.textContent=shown+' / '+DATA.length+' shown';
+}
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();apply();});
+document.querySelectorAll('.seg button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');filter=b.dataset.filter;apply();
+  });
+});
+apply();
+
+// ---- render checkout mockups ----
+const cg=document.getElementById('checkout-grid');
+CHECKOUT.forEach(o=>{
+  const el=document.createElement('div');el.className='phone';
+  el.innerHTML=`
+    <div class="phone-top"><span class="flag">${o.c}</span><span class="iso">${o.iso}</span></div>
+    <div class="cart">
+      <div class="item">
+        <div class="thumb"></div>
+        <div class="nm">Embroidered Lawn 3-Piece<small>LAAM · Eid Edit · M</small></div>
+      </div>
+      <div class="lines">
+        <div class="ln"><span>Item</span><span class="v">${o.cur}${o.item}</span></div>
+        <div class="ln"><span>Shipping</span><span class="v">${o.cur}${o.ship}</span></div>
+        <div class="ln tax"><span>${o.taxlbl}</span><span class="v">${o.cur}${o.tax}</span></div>
+        <div class="ln total"><span>Order total</span><span class="v">${o.cur}${o.total}</span></div>
+      </div>
+    </div>
+    <span class="stamp-tag ${o.tag}">${o.tagtxt}</span>
+    <div class="cap">${o.cap}</div>`;
+  cg.appendChild(el);
+});
+
+// ---- Amazon checkout mockups (order-summary style) ----
+const CHECKOUT_AMZN = [
+  {c:"United States", iso:"USA · USD", cur:"$", item:"58.00", ship:"5.99", before:"63.99",
+   taxlbl:"Estimated tax (WA 10.25%)", tax:"6.56", total:"70.55", type:"tax", tag:"seal", tagtxt:"Sales tax · marketplace facilitator",
+   cap:"<b>Address-level sales tax.</b> Calculated for the exact city/county/state and collected &amp; remitted by the marketplace in the 45 states + DC that impose it. Two buyers a few miles apart can see different amounts."},
+  {c:"United Kingdom", iso:"GBR · GBP", cur:"£", item:"46.40", ship:"3.99", before:"50.39",
+   taxlbl:"VAT (incl. in item price)", tax:"0.00", total:"50.39", type:"tax", tag:"seal", tagtxt:"VAT-inclusive · remitted to HMRC",
+   cap:"<b>Prices shown inclusive of VAT.</b> For imports ≤£135 the marketplace collects UK VAT and remits to HMRC, so the item price already carries the 20% — no separate line, nothing due on delivery."},
+  {c:"European Union", iso:"DEU · EUR", cur:"€", item:"52.00", ship:"7.00", before:"59.00",
+   taxlbl:"VAT (19%)", tax:"11.21", total:"70.21", type:"tax", tag:"seal", tagtxt:"VAT collected · remitted in-EU",
+   cap:"<b>VAT at checkout for ≤€150.</b> Collected and remitted by the marketplace via its EU registration. Above €150, the order switches to an Import Fees Deposit covering duty + import VAT."},
+  {c:"Canada", iso:"CAN · CAD", cur:"C$", item:"78.00", ship:"12.00", before:"90.00",
+   taxlbl:"Import Fees Deposit (est.)", tax:"19.40", total:"109.40", type:"ifd", tag:"mix", tagtxt:"Estimated duty + tax · refundable",
+   cap:"<b>The Import Fees Deposit.</b> An estimate of duty + import tax collected upfront. If actual customs fees come in lower, the buyer is auto-refunded the difference; if higher, the buyer pays nothing more."},
+  {c:"Australia", iso:"AUS · AUD", cur:"A$", item:"70.00", ship:"12.00", before:"82.00",
+   taxlbl:"GST (10%)", tax:"8.20", total:"90.20", type:"tax", tag:"seal", tagtxt:"GST · marketplace collected",
+   cap:"<b>GST on low-value imports.</b> For consignments ≤ A$1,000 the marketplace collects 10% GST at checkout and remits to the ATO, the same threshold logic Etsy uses."},
+  {c:"Rest of world", iso:"GLOBAL · USD", cur:"$", item:"58.00", ship:"15.00", before:"73.00",
+   taxlbl:"Import Charges (fixed)", tax:"17.50", total:"90.50", type:"ifd", tag:"mix", tagtxt:"Fixed import charge · no refund",
+   cap:"<b>Import Charges, where used.</b> Some destinations get a fixed all-in import charge instead of a refundable deposit — convenient, but the buyer is not refunded if actual fees are lower. Coverage varies by country."}
+];
+
+const cga=document.getElementById('checkout-grid-amzn');
+CHECKOUT_AMZN.forEach(o=>{
+  const el=document.createElement('div');el.className='phone';
+  const taxClass = o.type==='ifd' ? 'ifd' : 'tax';
+  el.innerHTML=`
+    <div class="phone-top"><span class="flag">${o.c}</span><span class="iso">${o.iso}</span></div>
+    <div class="cart">
+      <div class="item">
+        <div class="thumb"></div>
+        <div class="nm">Embroidered Lawn 3-Piece<small>Sold by LAAM · Fulfilled cross-border</small></div>
+      </div>
+      <div class="lines">
+        <div class="ln"><span>Items</span><span class="v">${o.cur}${o.item}</span></div>
+        <div class="ln"><span>Postage &amp; packing</span><span class="v">${o.cur}${o.ship}</span></div>
+        <div class="ln before"><span>Total before tax</span><span class="v">${o.cur}${o.before}</span></div>
+        <div class="ln ${taxClass}"><span>${o.taxlbl}</span><span class="v">${o.cur}${o.tax}</span></div>
+        <div class="ln total"><span>Order total</span><span class="v">${o.cur}${o.total}</span></div>
+      </div>
+    </div>
+    <span class="placebtn">Place your order</span>
+    <span class="stamp-tag ${o.tag}">${o.tagtxt}</span>
+    <div class="cap">${o.cap}</div>`;
+  cga.appendChild(el);
+});
+
+// ---- checkout model toggle ----
+const MODEL_NOTE={
+  etsy:"Etsy collects VAT/GST under each country's low-value threshold and shows it inclusive in search & listing.",
+  amzn:"Amazon does marketplace VAT/GST too, but its signature is the Import Fees Deposit — an estimated duty + tax charge at checkout, reconciled with an automatic refund of any excess."
+};
+document.querySelectorAll('.model-toggle .seg button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.model-toggle .seg button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    const m=b.dataset.model;
+    document.getElementById('checkout-grid').hidden = m!=='etsy';
+    document.getElementById('checkout-grid-amzn').hidden = m!=='amzn';
+    document.getElementById('model-note').textContent = MODEL_NOTE[m];
+  });
+});
+
+// ---- render recs ----
+const rg=document.getElementById('rec-grid');
+const TAGTXT={adopt:"Adopt",watch:"Watch / phase in",skip:"Don't replicate"};
+RECS.forEach((r,i)=>{
+  const el=document.createElement('div');el.className='rec';
+  el.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span>
+    <span class="tag ${r.tag}">${TAGTXT[r.tag]}</span>
+    <h3>${r.t}</h3><p>${r.b}</p>`;
+  rg.appendChild(el);
+});
+
+// ---- tabs ----
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
+    t.setAttribute('aria-selected','true');
+    document.querySelectorAll('.panel').forEach(p=>p.hidden=true);
+    document.getElementById(t.dataset.panel).hidden=false;
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
